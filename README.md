@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Management Dashboard
 
-## Getting Started
+Full-stack portfolio dashboard with JWT auth, portfolio analytics, investments CRUD, and transaction history. Built with Next.js (App Router), Prisma, and PostgreSQL.
 
-First, run the development server:
+## Features
+
+- JWT authentication (HTTP-only cookie)
+- Portfolio overview dashboard
+- Investment CRUD
+- Transaction history
+- Asset allocation chart
+- Gain/loss and return calculations
+- PostgreSQL database
+- Prisma ORM
+- Docker Compose setup
+
+## Tech Stack
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Prisma
+- PostgreSQL
+- JWT (jose)
+- Docker Compose
+
+## Run with Docker
+
+From the project root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The app runs migrations and seeds demo data on startup.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Demo login
 
-## Learn More
+- **Email:** `demo@example.com`
+- **Password:** `password123`
 
-To learn more about Next.js, take a look at the following resources:
+## Development setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Prerequisites: Node 20+, PostgreSQL (local or Docker).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+cp .env.example .env
+# Ensure DATABASE_URL points at your Postgres instance, then:
+npx prisma migrate dev
+npx prisma db seed
+npm run dev
+```
 
-## Deploy on Vercel
+Set `JWT_SECRET` to a string at least 16 characters long.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Assessment notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This app meets the internship assessment requirements: authentication, portfolio overview, transaction history, add/edit investments, database layer, Git history, and a Docker Compose deliverable.
