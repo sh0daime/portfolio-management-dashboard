@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+
+  investments  Investment[]
+  transactions Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Investment {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  symbol        String
+  name          String
+  assetType     AssetType
+  quantity      Float
+  purchasePrice Float
+  currentPrice  Float
+  purchaseDate  DateTime
+
+  transactions Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([symbol])
+}
+
+model Transaction {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  investmentId    String
+  investment      Investment      @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  type            TransactionType
+  quantity        Float
+  price           Float
+  transactionDate DateTime
+  notes           String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([investmentId])
+}
+
+enum AssetType {
+  STOCK
+  BOND
+  MUTUAL_FUND
+  ETF
+  CASH
+}
+
+enum TransactionType {
+  BUY
+  SELL
+}
