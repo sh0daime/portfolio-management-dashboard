@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AssetType } from "@prisma/client";
+import { AssetType, type Investment } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -12,7 +12,6 @@ import {
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { calculateInvestmentMetrics } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
-import type { Investment } from "@prisma/client";
 import { InvestmentsActions } from "@/components/investments/InvestmentsActions";
 
 function typeBadgeVariant(t: AssetType) {

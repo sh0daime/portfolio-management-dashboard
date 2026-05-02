@@ -16,6 +16,8 @@ Full-stack portfolio dashboard with JWT auth, portfolio analytics, investments C
 
 ## Tech Stack
 
+Prisma is pinned to **5.22** so the datasource `url` can live in `schema.prisma` as in the project spec (Prisma 7 moves URLs into `prisma.config.ts`).
+
 - Next.js
 - TypeScript
 - Tailwind CSS
