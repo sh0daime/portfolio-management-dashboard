@@ -1,9 +1,10 @@
-import { jwtVerify, SignJWT } from "jose";
+import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { AUTH_COOKIE } from "@/lib/auth-edge";
 
-export const AUTH_COOKIE = "portfolio_auth";
+export { AUTH_COOKIE } from "@/lib/auth-edge";
 
 const WEEK_SECONDS = 60 * 60 * 24 * 7;
 
@@ -26,22 +27,6 @@ export async function createToken(userId: string): Promise<string> {
 export async function verifyToken(token: string): Promise<{ sub: string } | null> {
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    if (typeof payload.sub !== "string") return null;
-    return { sub: payload.sub };
-  } catch {
-    return null;
-  }
-}
-
-/** Edge-safe verify: uses JWT_SECRET from env (must be available in middleware). */
-export async function verifyTokenEdge(
-  token: string,
-  secret: string,
-): Promise<{ sub: string } | null> {
-  try {
-    if (!secret || secret.length < 16) return null;
-    const key = new TextEncoder().encode(secret);
-    const { payload } = await jwtVerify(token, key);
     if (typeof payload.sub !== "string") return null;
     return { sub: payload.sub };
   } catch {

@@ -8,11 +8,16 @@ WORKDIR /app
 
 COPY package.json package-lock.json* ./
 
-RUN npm ci
+# postinstall runs `prisma generate`, but schema is not copied until the next step.
+RUN npm ci --ignore-scripts
 
 COPY . .
 
-RUN npx prisma generate && npm run build
+# prisma generate + next build need env at build time; docker-compose overrides at runtime.
+ENV DATABASE_URL="postgresql://build:build@localhost:5432/portfolio_build"
+ENV JWT_SECRET="build-time-placeholder-secret-32chars!"
+
+RUN npm run build
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

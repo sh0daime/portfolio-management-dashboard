@@ -8,7 +8,11 @@ export type InvestmentMetrics = {
   returnPercent: number;
 };
 
-export function calculateInvestmentMetrics(inv: Investment): InvestmentMetrics {
+export function calculateInvestmentMetrics(inv: {
+  quantity: number;
+  currentPrice: number;
+  purchasePrice: number;
+}): InvestmentMetrics {
   const currentValue = inv.quantity * inv.currentPrice;
   const costBasis = inv.quantity * inv.purchasePrice;
   const gainLoss = currentValue - costBasis;
@@ -119,5 +123,92 @@ export function userJson(user: SafeUser) {
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+  };
+}
+
+export type PortfolioInsightsData = {
+  largestHolding: {
+    symbol: string;
+    name: string;
+    currentValue: number;
+    assetType: AssetType;
+  } | null;
+  bestPerformer: {
+    symbol: string;
+    name: string;
+    returnPercent: number;
+    gainLoss: number;
+  } | null;
+  worstPerformer: {
+    symbol: string;
+    name: string;
+    returnPercent: number;
+    gainLoss: number;
+  } | null;
+  largestAllocation: {
+    assetType: AssetType;
+    value: number;
+    sharePercent: number;
+  } | null;
+  totalUnrealizedGainLoss: number;
+};
+
+export function getPortfolioInsights(
+  investments: Investment[],
+  totalPortfolioValue: number,
+  totalUnrealizedGainLoss: number,
+  allocation: { assetType: AssetType; value: number }[],
+): PortfolioInsightsData {
+  if (investments.length === 0) {
+    return {
+      largestHolding: null,
+      bestPerformer: null,
+      worstPerformer: null,
+      largestAllocation: null,
+      totalUnrealizedGainLoss,
+    };
+  }
+
+  const rows = investments.map((inv) => ({
+    inv,
+    ...calculateInvestmentMetrics(inv),
+  }));
+
+  const largestHolding = rows.reduce((a, b) => (a.currentValue >= b.currentValue ? a : b));
+  const bestPerformer = rows.reduce((a, b) => (a.returnPercent >= b.returnPercent ? a : b));
+  const worstPerformer = rows.reduce((a, b) => (a.returnPercent <= b.returnPercent ? a : b));
+
+  let largestAllocation: PortfolioInsightsData["largestAllocation"] = null;
+  if (allocation.length > 0) {
+    const top = allocation.reduce((a, b) => (a.value >= b.value ? a : b));
+    largestAllocation = {
+      assetType: top.assetType,
+      value: top.value,
+      sharePercent:
+        totalPortfolioValue > 0 ? (top.value / totalPortfolioValue) * 100 : 0,
+    };
+  }
+
+  return {
+    largestHolding: {
+      symbol: largestHolding.inv.symbol,
+      name: largestHolding.inv.name,
+      currentValue: largestHolding.currentValue,
+      assetType: largestHolding.inv.assetType,
+    },
+    bestPerformer: {
+      symbol: bestPerformer.inv.symbol,
+      name: bestPerformer.inv.name,
+      returnPercent: bestPerformer.returnPercent,
+      gainLoss: bestPerformer.gainLoss,
+    },
+    worstPerformer: {
+      symbol: worstPerformer.inv.symbol,
+      name: worstPerformer.inv.name,
+      returnPercent: worstPerformer.returnPercent,
+      gainLoss: worstPerformer.gainLoss,
+    },
+    largestAllocation,
+    totalUnrealizedGainLoss,
   };
 }

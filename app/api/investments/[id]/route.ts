@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { createOrUpdatePortfolioSnapshot } from "@/lib/portfolio-snapshots";
 import { investmentJson } from "@/lib/portfolio";
-import { investmentSchema } from "@/lib/validations";
+import { updateInvestmentSchema } from "@/lib/validations";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -35,7 +36,7 @@ export async function PUT(req: Request, ctx: RouteContext) {
   }
   try {
     const body = await req.json();
-    const parsed = investmentSchema.safeParse(body);
+    const parsed = updateInvestmentSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { message: "Validation failed", issues: parsed.error.flatten() },
@@ -43,17 +44,21 @@ export async function PUT(req: Request, ctx: RouteContext) {
       );
     }
     const data = parsed.data;
-    const updated = await prisma.investment.update({
-      where: { id },
-      data: {
-        symbol: data.symbol,
-        name: data.name,
-        assetType: data.assetType,
-        quantity: data.quantity,
-        purchasePrice: data.purchasePrice,
-        currentPrice: data.currentPrice,
-        purchaseDate: data.purchaseDate,
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      const u = await tx.investment.update({
+        where: { id },
+        data: {
+          symbol: data.symbol,
+          name: data.name,
+          assetType: data.assetType,
+          quantity: data.quantity,
+          purchasePrice: data.purchasePrice,
+          currentPrice: data.currentPrice,
+          purchaseDate: data.purchaseDate,
+        },
+      });
+      await createOrUpdatePortfolioSnapshot(user.id, new Date(), tx);
+      return u;
     });
     return NextResponse.json(investmentJson(updated));
   } catch {
@@ -73,6 +78,9 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
   if (!existing) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
-  await prisma.investment.delete({ where: { id } });
+  await prisma.$transaction(async (tx) => {
+    await tx.investment.delete({ where: { id } });
+    await createOrUpdatePortfolioSnapshot(user.id, new Date(), tx);
+  });
   return NextResponse.json({ ok: true });
 }

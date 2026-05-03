@@ -42,7 +42,7 @@ export function RegisterForm() {
   return (
     <Card className="border shadow-sm">
       <CardHeader>
-        <CardTitle className="text-2xl">Create account</CardTitle>
+        <CardTitle className="font-heading text-3xl font-normal tracking-tight">Create account</CardTitle>
         <CardDescription>Register to start tracking your portfolio.</CardDescription>
       </CardHeader>
       <CardContent>

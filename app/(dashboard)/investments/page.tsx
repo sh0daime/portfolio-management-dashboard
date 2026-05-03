@@ -11,10 +11,17 @@ export default async function InvestmentsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const investments = await prisma.investment.findMany({
+  const rows = await prisma.investment.findMany({
     where: { userId: user.id },
     orderBy: { symbol: "asc" },
   });
+
+  const investments = rows.map((investment) => ({
+    ...investment,
+    purchaseDate: investment.purchaseDate.toISOString(),
+    createdAt: investment.createdAt.toISOString(),
+    updatedAt: investment.updatedAt.toISOString(),
+  }));
 
   return (
     <>

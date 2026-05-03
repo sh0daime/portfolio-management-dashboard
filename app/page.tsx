@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 
-/** Middleware handles `/`; this is a fallback if the request reaches the RSC. */
-export default function Home() {
-  redirect("/login");
+/** Matches middleware: authenticated users go to the dashboard, others to login. */
+export default async function Home() {
+  const user = await getCurrentUser();
+  redirect(user ? "/dashboard" : "/login");
 }

@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CreditCard, LayoutDashboard, LogOut } from "lucide-react";
+import { BarChart3, CreditCard, LayoutDashboard, LineChart, LogOut, UserCircle } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -28,22 +29,45 @@ export function AppSidebar() {
   const dashActive = pathname === "/dashboard";
   const invActive = pathname.startsWith("/investments");
   const txnActive = pathname.startsWith("/transactions");
+  const analyticsActive = pathname === "/analytics" || pathname.startsWith("/analytics/");
+  const profileActive = pathname === "/profile" || pathname.startsWith("/profile/");
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-4 py-3 group-data-[collapsible=icon]:px-2">
-        <div className="flex flex-col gap-0.5">
-          <span className="truncate font-semibold tracking-tight">Portfolio OS</span>
-          <span className="truncate text-xs text-muted-foreground">Management</span>
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-2">
+        <div className="flex items-center gap-3 group-data-[collapsible=icon]:justify-center">
+          <Link
+            href="/dashboard"
+            className="relative block size-9 shrink-0 group-data-[collapsible=icon]:size-10"
+            aria-label="Portfolio OS — Dashboard"
+          >
+            <Image
+              src="/logo_new.png"
+              alt=""
+              fill
+              className="object-contain dark:invert"
+              sizes="40px"
+              priority
+            />
+          </Link>
+          <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
+            <span className="font-heading truncate text-base font-semibold tracking-tight">Portfolio OS</span>
+            <span className="truncate text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+              Management
+            </span>
+          </div>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-3 text-xs font-semibold tracking-wide text-sidebar-foreground/80">
+            Main
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1 px-1 group-data-[collapsible=icon]:px-0">
               <SidebarMenuItem>
                 <SidebarMenuButton
+                  size="lg"
                   render={<Link href="/dashboard" />}
                   isActive={dashActive}
                   tooltip="Dashboard"
@@ -54,6 +78,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
+                  size="lg"
                   render={<Link href="/investments" />}
                   isActive={invActive}
                   tooltip="Investments"
@@ -64,6 +89,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
+                  size="lg"
                   render={<Link href="/transactions" />}
                   isActive={txnActive}
                   tooltip="Transactions"
@@ -72,14 +98,36 @@ export function AppSidebar() {
                   <span>Transactions</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  size="lg"
+                  render={<Link href="/analytics" />}
+                  isActive={analyticsActive}
+                  tooltip="Analytics"
+                >
+                  <LineChart />
+                  <span>Analytics</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  size="lg"
+                  render={<Link href="/profile" />}
+                  isActive={profileActive}
+                  tooltip="Profile"
+                >
+                  <UserCircle />
+                  <span>Profile</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border p-2">
-        <SidebarMenu>
+      <SidebarFooter className="border-t border-sidebar-border p-2 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:py-2">
+        <SidebarMenu className="gap-1">
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={logout} tooltip="Log out">
+            <SidebarMenuButton size="lg" onClick={logout} tooltip="Log out">
               <LogOut />
               <span>Log out</span>
             </SidebarMenuButton>

@@ -19,20 +19,22 @@ export default async function EditInvestmentPage({ params }: Props) {
     <>
       <Topbar title={`Edit ${inv.symbol}`} />
       <div className="flex flex-1 flex-col gap-6 overflow-auto p-4 md:p-6">
-        <InvestmentForm
-          submitLabel="Save changes"
-          method="PUT"
-          actionUrl={`/api/investments/${inv.id}`}
-          defaultValues={{
-            symbol: inv.symbol,
-            name: inv.name,
-            assetType: inv.assetType,
-            quantity: inv.quantity,
-            purchasePrice: inv.purchasePrice,
-            currentPrice: inv.currentPrice,
-            purchaseDate: inv.purchaseDate,
-          }}
-        />
+        <div className="mx-auto w-full max-w-3xl">
+          <InvestmentForm
+            submitLabel="Save changes"
+            method="PUT"
+            actionUrl={`/api/investments/${inv.id}`}
+            defaultValues={{
+              symbol: inv.symbol,
+              name: inv.name,
+              assetType: inv.assetType,
+              quantity: inv.quantity,
+              purchasePrice: inv.purchasePrice,
+              currentPrice: inv.currentPrice,
+              purchaseDate: inv.purchaseDate,
+            }}
+          />
+        </div>
       </div>
     </>
   );

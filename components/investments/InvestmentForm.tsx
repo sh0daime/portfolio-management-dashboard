@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { investmentSchema } from "@/lib/validations";
+import { createInvestmentSchema, updateInvestmentSchema } from "@/lib/validations";
 import type { z } from "zod";
 
 const ASSET_TYPES = ["STOCK", "BOND", "MUTUAL_FUND", "ETF", "CASH"] as const;
@@ -27,7 +27,7 @@ function toDateInputLocal(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
-export type InvestmentFormValues = z.infer<typeof investmentSchema>;
+export type InvestmentFormValues = z.infer<typeof createInvestmentSchema>;
 
 type Props = {
   defaultValues?: Partial<InvestmentFormValues>;
@@ -39,13 +39,14 @@ type Props = {
 export function InvestmentForm({ defaultValues, submitLabel, method, actionUrl }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const schema = method === "POST" ? createInvestmentSchema : updateInvestmentSchema;
   const {
     register,
     handleSubmit,
     control,
     formState: { errors, isSubmitting },
   } = useForm<InvestmentFormValues>({
-    resolver: zodResolver(investmentSchema) as Resolver<InvestmentFormValues>,
+    resolver: zodResolver(schema) as Resolver<InvestmentFormValues>,
     defaultValues: {
       symbol: "",
       name: "",
@@ -75,27 +76,34 @@ export function InvestmentForm({ defaultValues, submitLabel, method, actionUrl }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-lg space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="mx-auto w-full max-w-3xl space-y-5 md:space-y-6"
+    >
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <div className="space-y-2 sm:col-span-1">
-          <Label htmlFor="symbol">Symbol</Label>
-          <Input id="symbol" {...register("symbol")} />
+          <Label htmlFor="symbol" className="text-sm font-medium md:text-base">
+            Symbol
+          </Label>
+          <Input id="symbol" className="h-10 md:h-11 md:text-base" {...register("symbol")} />
           {errors.symbol && <p className="text-sm text-destructive">{errors.symbol.message}</p>}
         </div>
         <div className="space-y-2 sm:col-span-1">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" {...register("name")} />
+          <Label htmlFor="name" className="text-sm font-medium md:text-base">
+            Name
+          </Label>
+          <Input id="name" className="h-10 md:h-11 md:text-base" {...register("name")} />
           {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
         </div>
       </div>
       <div className="space-y-2">
-        <Label>Asset type</Label>
+        <Label className="text-sm font-medium md:text-base">Asset type</Label>
         <Controller
           name="assetType"
           control={control}
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="h-10 w-full md:h-11">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -110,31 +118,57 @@ export function InvestmentForm({ defaultValues, submitLabel, method, actionUrl }
         />
         {errors.assetType && <p className="text-sm text-destructive">{errors.assetType.message}</p>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
         <div className="space-y-2">
-          <Label htmlFor="quantity">Quantity</Label>
-          <Input id="quantity" type="number" step="any" {...register("quantity")} />
+          <Label htmlFor="quantity" className="text-sm font-medium md:text-base">
+            Quantity
+          </Label>
+          <Input
+            id="quantity"
+            type="number"
+            step="any"
+            className="h-10 md:h-11 md:text-base"
+            {...register("quantity")}
+          />
           {errors.quantity && (
             <p className="text-sm text-destructive">{errors.quantity.message}</p>
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="purchasePrice">Purchase price</Label>
-          <Input id="purchasePrice" type="number" step="any" {...register("purchasePrice")} />
+          <Label htmlFor="purchasePrice" className="text-sm font-medium md:text-base">
+            Purchase price
+          </Label>
+          <Input
+            id="purchasePrice"
+            type="number"
+            step="any"
+            className="h-10 md:h-11 md:text-base"
+            {...register("purchasePrice")}
+          />
           {errors.purchasePrice && (
             <p className="text-sm text-destructive">{errors.purchasePrice.message}</p>
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="currentPrice">Current price</Label>
-          <Input id="currentPrice" type="number" step="any" {...register("currentPrice")} />
+          <Label htmlFor="currentPrice" className="text-sm font-medium md:text-base">
+            Current price
+          </Label>
+          <Input
+            id="currentPrice"
+            type="number"
+            step="any"
+            className="h-10 md:h-11 md:text-base"
+            {...register("currentPrice")}
+          />
           {errors.currentPrice && (
             <p className="text-sm text-destructive">{errors.currentPrice.message}</p>
           )}
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="purchaseDate">Purchase date</Label>
+        <Label htmlFor="purchaseDate" className="text-sm font-medium md:text-base">
+          Purchase date
+        </Label>
         <Controller
           name="purchaseDate"
           control={control}
@@ -142,6 +176,7 @@ export function InvestmentForm({ defaultValues, submitLabel, method, actionUrl }
             <Input
               id="purchaseDate"
               type="date"
+              className="h-10 md:h-11 md:text-base"
               value={field.value instanceof Date ? toDateInputLocal(field.value) : ""}
               onChange={(e) => {
                 const v = e.target.value;
@@ -155,11 +190,11 @@ export function InvestmentForm({ defaultValues, submitLabel, method, actionUrl }
         )}
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <div className="flex gap-2 pt-2">
-        <Button type="submit" disabled={isSubmitting}>
+      <div className="flex flex-wrap gap-3 pt-2 md:pt-4">
+        <Button type="submit" size="lg" disabled={isSubmitting} className="min-w-[140px]">
           {isSubmitting ? "Saving…" : submitLabel}
         </Button>
-        <Button type="button" variant="outline" onClick={() => router.back()}>
+        <Button type="button" size="lg" variant="outline" onClick={() => router.back()}>
           Cancel
         </Button>
       </div>

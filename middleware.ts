@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { AUTH_COOKIE, verifyTokenEdge } from "@/lib/auth";
+import { AUTH_COOKIE, verifyTokenEdge } from "@/lib/auth-edge";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -14,17 +14,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (session && (pathname.startsWith("/login") || pathname.startsWith("/register"))) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
-  }
+  // Do not redirect /login or /register based on JWT alone: after a DB reset the token may
+  // still verify while the user row is gone, which would loop with dashboard → /login.
+  // Login/register pages use getCurrentUser() to send truly logged-in users to /dashboard.
 
   if (
     !session &&
     (pathname.startsWith("/dashboard") ||
       pathname.startsWith("/investments") ||
-      pathname.startsWith("/transactions"))
+      pathname.startsWith("/transactions") ||
+      pathname.startsWith("/analytics") ||
+      pathname.startsWith("/profile"))
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -40,6 +40,8 @@ export const config = {
     "/dashboard/:path*",
     "/investments/:path*",
     "/transactions/:path*",
+    "/analytics/:path*",
+    "/profile/:path*",
     "/login",
     "/register",
   ],

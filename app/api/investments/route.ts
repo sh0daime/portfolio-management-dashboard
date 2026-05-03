@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { TransactionType } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { createOrUpdatePortfolioSnapshot } from "@/lib/portfolio-snapshots";
 import { investmentJson } from "@/lib/portfolio";
-import { investmentSchema } from "@/lib/validations";
+import { createInvestmentSchema } from "@/lib/validations";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   }
   try {
     const body = await req.json();
-    const parsed = investmentSchema.safeParse(body);
+    const parsed = createInvestmentSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { message: "Validation failed", issues: parsed.error.flatten() },
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
           notes: "Initial purchase",
         },
       });
+      await createOrUpdatePortfolioSnapshot(user.id, new Date(), tx);
       return inv;
     });
 

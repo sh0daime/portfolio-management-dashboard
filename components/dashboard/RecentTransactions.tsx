@@ -24,17 +24,19 @@ type Tx = {
 
 export function RecentTransactions({ items }: { items: Tx[] }) {
   return (
-    <Card>
+    <Card className="flex w-full min-w-0 flex-1 flex-col border-border/80 bg-gradient-to-br from-card to-muted/20 shadow-sm">
       <CardHeader>
-        <CardTitle>Recent transactions</CardTitle>
+        <CardTitle>Recent Transactions</CardTitle>
         <CardDescription>Latest activity across your portfolio</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-1 flex-col min-h-0">
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No transactions yet.</p>
+          <p className="flex flex-1 items-center text-sm text-muted-foreground">
+            No transactions yet.
+          </p>
         ) : (
-          <div className="rounded-md border">
-            <Table>
+          <div className="overflow-x-auto rounded-md border transition-shadow duration-300 ease-out motion-reduce:transition-none hover:shadow-sm">
+            <Table className="min-w-[520px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Date</TableHead>

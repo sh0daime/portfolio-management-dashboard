@@ -1,0 +1,43 @@
+# dependencies & build
+node_modules
+.next
+out
+dist
+
+# vcs & local env
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# test & coverage
+coverage
+.nyc_output
+**/__tests__
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+
+# archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# docs & AI / prompt artifacts (not needed in image)
+cursor_portfolio_dashboard_full_plan.md
+**/cursor_*.md
+AGENTS.md
+CLAUDE.md
+**/*.canvas.tsx
+
+# editor & OS
+.DS_Store
+Thumbs.db
+*.log
+
+# docker metadata (optional — keeps build context smaller)
+compose*.yml
+compose*.yaml
